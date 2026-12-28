@@ -51,10 +51,10 @@ Tests require dependencies installed.
 Body: `title` (required, 3-120), `description`, `status` (to_do, in_progress, completed), `due_date` (YYYY-MM-DD).
 
 ## Assumptions, trade-offs, limits
-- Single user, no authentication.
+- Username and password login; each user sees only their own tasks.
 - PUT replaces the whole task; omitted optional fields are reset.
 - Search is case-insensitive for English letters only (SQLite LIKE).
-- No pagination, sorting controls or deployment.
+- No password reset, login rate limit, Docker setup or deployment.
 - Tests cover the backend only. The Vite proxy is for development.
 
 ## Verification status
@@ -62,3 +62,16 @@ Automated tests and production build must be run after dependency installation.
 
 ## Screenshots
 **Not included:** Capture real dashboard and create/edit screenshots after running locally. Do not represent mockups as application screenshots.
+
+## Sorting and pagination
+`GET /api/tasks?sort=newest|oldest|due|title&page=1&limit=5`. The total number of matches is in the `X-Total-Count` header. Without `page` or `limit`, all matches are returned.
+
+## Authentication
+Passwords are hashed with scrypt. Sessions last 7 days in an HttpOnly cookie. All task routes return 401 without a login.
+
+| Method | Path |
+|---|---|
+| POST | /api/auth/register |
+| POST | /api/auth/login |
+| POST | /api/auth/logout |
+| GET | /api/auth/me |
