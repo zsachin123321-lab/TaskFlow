@@ -26,18 +26,6 @@ TaskFlow was developed as a full-stack internship assignment for FordMatrix Solu
 
 ## Screenshots
 
-Create a folder named `screenshots` in the project root and save your screenshots using these exact filenames:
-
-| Screenshot | Filename | What to capture |
-| --- | --- | --- |
-| Dashboard | `dashboard.png` | Main task list with task cards/table and status information |
-| Login | `login.png` | Login screen |
-| Register | `register.png` | Account registration screen |
-| Create task | `create-task.png` | Form for adding a new task |
-| Edit task | `edit-task.png` | Edit form with an existing task's details |
-
-
-Once the images are added, these links will display them on GitHub:
 
 | Dashboard | Login |
 | --- | --- |
