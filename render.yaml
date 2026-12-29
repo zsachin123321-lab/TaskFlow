@@ -2,18 +2,18 @@ services:
   - type: web
     name: taskflow
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
+
     buildCommand: npm --prefix backend install && npm --prefix backend run build
     startCommand: npm --prefix backend start
+
     envVars:
       - key: NODE_ENV
         value: production
+
       - key: NODE_VERSION
         value: 22.16.0
+
       - key: DB_FILE
-        value: /data/tasks.db
-    disk:
-      name: taskflow-data
-      mountPath: /data
-      sizeGB: 1
+        value: ./tasks.db
