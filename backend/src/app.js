@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import { authRoutes, requireUser } from './auth.js';
 import { STATUSES, validateTask } from './validate.js';
 
@@ -9,7 +10,7 @@ const SORTS = {
   title: 'title COLLATE NOCASE ASC, id ASC'
 };
 
-export function createApp(db) {
+export function createApp(db, { staticDir } = {}) {
   const app = express();
   app.use(express.json());
   app.use('/api/auth', authRoutes(db));
@@ -70,8 +71,8 @@ export function createApp(db) {
     if (Object.keys(errors).length) return invalid(res, errors);
     db.prepare(
       `UPDATE tasks SET title=@title, description=@description, status=@status,
-       due_date=@due_date, updated_at=@now WHERE id=@id`
-    ).run({ ...task, now: new Date().toISOString(), id: req.params.id });
+       due_date=@due_date, updated_at=@now WHERE id=@id AND user_id=@userId`
+    ).run({ ...task, now: new Date().toISOString(), id: req.params.id, userId: req.user.id });
     res.json(find(req.params.id, req.user.id));
   });
 
@@ -81,6 +82,14 @@ export function createApp(db) {
   });
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Route not found.' }));
+
+  if (staticDir) {
+    app.use(express.static(staticDir));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || path.extname(req.path)) return next();
+      res.sendFile(path.join(staticDir, 'index.html'));
+    });
+  }
 
   app.use((err, req, res, next) => {
     const status = err.status || 500;

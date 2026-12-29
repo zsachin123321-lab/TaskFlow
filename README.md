@@ -31,7 +31,7 @@ Open http://localhost:5173
 | frontend/.env | API_URL | http://localhost:4000 | Dev proxy target |
 
 ## Database
-No manual setup. The SQLite file and `tasks` table are created on first start.
+No manual setup. SQLite tables for tasks, users and sessions are created on first start. Existing tasks without an owner are assigned to the first registered account.
 
 ## Tests
 Tests require dependencies installed.
@@ -54,8 +54,8 @@ Body: `title` (required, 3-120), `description`, `status` (to_do, in_progress, co
 - Username and password login; each user sees only their own tasks.
 - PUT replaces the whole task; omitted optional fields are reset.
 - Search is case-insensitive for English letters only (SQLite LIKE).
-- No password reset, login rate limit, Docker setup or deployment.
-- Tests cover the backend only. The Vite proxy is for development.
+- No password reset, login rate limit or Docker setup. Deployment configuration is included; live deployment must be verified.
+- Tests cover the backend only. The Vite proxy is for development. Production uses Express to serve the frontend and API on the same origin.
 
 ## Verification status
 Automated tests and production build must be run after dependency installation.
@@ -75,3 +75,31 @@ Passwords are hashed with scrypt. Sessions last 7 days in an HttpOnly cookie. Al
 | POST | /api/auth/login |
 | POST | /api/auth/logout |
 | GET | /api/auth/me |
+
+## Production deployment (single service)
+
+Use a Node 22.12+ host with persistent writable storage. A Render Blueprint (`render.yaml`) is included with a Starter service and 1 GB persistent disk; check current pricing before applying it. Deploy from the repository root.
+
+- Build command: `npm --prefix backend install && npm --prefix backend run build`
+- Start command: `npm --prefix backend start`
+- Set `NODE_ENV=production` and `DB_FILE=/data/tasks.db` if the disk is mounted at `/data`.
+- Let the hosting platform provide `PORT`.
+- Use exactly one running instance with SQLite; do not use ephemeral storage for real accounts/tasks.
+
+Express serves the Vite build and `/api` on the same origin. Local development still uses two terminals.
+
+### Local production-mode check (PowerShell, from repository root)
+
+```powershell
+npm.cmd --prefix backend run build
+$env:NODE_ENV='production'
+$env:PORT='4001'
+$env:DB_FILE='test-production.db'
+npm.cmd --prefix backend start
+```
+
+Open `http://localhost:4001`. In another terminal run `npm.cmd --prefix backend test`. Stop the server with Ctrl+C and remove the temporary database only after testing. Never set `NODE_ENV=production` on plain HTTP for real users: authentication cookies require HTTPS.
+
+### Post-deployment checks
+
+Register a test account, create/edit/delete a task, reload the page, verify persistence after restart, test logout and login again, and check sorting/pagination. Do not use real credentials for a public demo.
